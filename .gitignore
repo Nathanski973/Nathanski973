@@ -1,0 +1,5 @@
+# Ne jamais versionner les classeurs (données personnelles des porteurs de projets)
+*.xlsm
+*.xlsx
+*.xls
+~$*
