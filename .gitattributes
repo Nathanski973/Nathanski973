@@ -1,0 +1,11 @@
+# Les scripts sont destinés à Windows : ils doivent arriver avec des fins de
+# ligne CRLF sur le poste de l'utilisateur, quel que soit l'OS de travail.
+# Un .bat en LF pose des problèmes connus à cmd.exe sur les sauts et étiquettes.
+
+* text=auto eol=lf
+
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.md  text eol=lf
