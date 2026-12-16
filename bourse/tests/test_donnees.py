@@ -82,3 +82,48 @@ def test_recuperer_en_mode_demo():
     series, manquants = donnees.recuperer(["^FCHI", "inconnu"], demo=True)
     assert set(series) == {"^FCHI", "INCONNU"}
     assert manquants == []
+
+
+def _faux_yahoo(monkeypatch, *reponses):
+    """Remplace Yahoo par une suite de réponses (symboles renvoyés) et note les demandes reçues."""
+    demandes, suite = [], iter(reponses)
+
+    def telecharger(tickers, periode="2y"):
+        demandes.append(list(tickers))
+        recus = next(suite)
+        if not recus:  # comme le vrai téléchargement quand rien ne revient
+            raise donnees.ErreurDonnees("aucune donnée")
+        return {t: donnees.generer_demo(t) for t in recus}
+
+    monkeypatch.setattr(donnees, "telecharger_yahoo", telecharger)
+    monkeypatch.setattr(donnees, "PAUSE_RELANCE", 0)
+    return demandes
+
+
+def test_relance_recupere_un_symbole_oublie(monkeypatch):
+    demandes = _faux_yahoo(monkeypatch, ["^FCHI"], ["^GSPC"])
+    series, manquants = donnees.recuperer(["^FCHI", "^GSPC"])
+    assert set(series) == {"^FCHI", "^GSPC"}
+    assert manquants == []
+    assert demandes == [["^FCHI", "^GSPC"], ["^GSPC"]]  # seul le manquant est redemandé
+
+
+def test_relance_ratee_garde_les_cours_deja_recus(monkeypatch):
+    demandes = _faux_yahoo(monkeypatch, ["^FCHI"], [])
+    series, manquants = donnees.recuperer(["^FCHI", "FAUX"])
+    assert set(series) == {"^FCHI"}
+    assert manquants == ["FAUX"]
+    assert len(demandes) == 2  # une seule relance
+
+
+def test_pas_de_relance_si_tout_est_recu(monkeypatch):
+    demandes = _faux_yahoo(monkeypatch, ["^FCHI", "^GSPC"])
+    assert donnees.recuperer(["^FCHI", "^GSPC"])[1] == []
+    assert len(demandes) == 1
+
+
+def test_panne_totale_toujours_signalee(monkeypatch):
+    demandes = _faux_yahoo(monkeypatch, [])
+    with pytest.raises(donnees.ErreurDonnees):
+        donnees.recuperer(["^FCHI"])
+    assert len(demandes) == 1

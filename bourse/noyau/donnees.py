@@ -10,6 +10,7 @@ passer pour une donnée réelle.
 from __future__ import annotations
 
 import logging
+import time
 import zlib
 from collections.abc import Iterable
 
@@ -17,6 +18,7 @@ import numpy as np
 import pandas as pd
 
 COLONNES = ["Open", "High", "Low", "Close", "Volume"]
+PAUSE_RELANCE = 1.0  # secondes d'attente avant de redemander les symboles manquants
 
 
 class ErreurDonnees(RuntimeError):
@@ -207,9 +209,24 @@ def donnees_demo(tickers: Iterable[str], fin: pd.Timestamp | None = None) -> dic
     return {t: generer_demo(t, fin=fin) for t in symboles(tickers)}
 
 
+def _relancer(manquants: list[str], periode: str) -> dict[str, pd.DataFrame]:
+    """Redemande une seule fois des symboles ; un nouvel échec ne fait pas perdre les cours déjà reçus."""
+    time.sleep(PAUSE_RELANCE)
+    try:
+        return telecharger_yahoo(manquants, periode)
+    except ErreurDonnees:
+        return {}
+
+
 def recuperer(tickers: Iterable[str], demo: bool = False, periode: str = "2y") -> tuple[dict[str, pd.DataFrame], list[str]]:
-    """Renvoie (données par symbole, symboles introuvables)."""
+    """Renvoie (données par symbole, symboles introuvables).
+
+    Yahoo oublie parfois un symbole pourtant valide : les manquants sont redemandés une fois.
+    """
     demandes = symboles(tickers)
     donnees = donnees_demo(demandes) if demo else telecharger_yahoo(demandes, periode)
     manquants = [t for t in demandes if t not in donnees]
+    if manquants:
+        donnees.update(_relancer(manquants, periode))
+        manquants = [t for t in demandes if t not in donnees]
     return donnees, manquants
