@@ -3,6 +3,10 @@
 Boîte à outils PowerShell pour auditer, ranger et nettoyer un ordinateur
 Windows. Écrite pour être utilisée sans connaissance de la ligne de commande.
 
+> Ce dépôt contient aussi un **tableau de bord boursier** (suivi des marchés,
+> swing trading, plan d'investissement, journal de trading) dans le dossier
+> [`bourse/`](bourse/README.md). Il est indépendant de la boîte à outils.
+
 ---
 
 ## Pourquoi ce dépôt existe
@@ -143,6 +147,9 @@ tests/
 docs/
   installer-claude-code.md  Installer Claude Code sur votre PC
   methode-de-rangement.md   Une méthode pour que ça reste rangé
+bourse/                     Tableau de bord boursier (voir bourse/README.md)
+.claude/skills/             Compétences Claude : point de marché, revue de trading
+CLAUDE.md                   Conventions du dépôt, pour Claude Code
 ```
 
 ---

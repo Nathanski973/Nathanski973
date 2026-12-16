@@ -1,0 +1,8 @@
+# Données personnelles : journal, portefeuille, réglages. Jamais sur GitHub.
+data/
+
+# Environnement Python créé par le lanceur.
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
