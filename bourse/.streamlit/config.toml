@@ -1,0 +1,19 @@
+# Configuration de Streamlit pour le tableau de bord.
+
+[server]
+# Accessible uniquement depuis cet ordinateur : ton journal et ton
+# portefeuille ne sont pas exposés aux autres appareils du réseau.
+address = "localhost"
+port = 8501
+# Le lanceur ouvre lui-même le navigateur (évite la question de l'e-mail
+# posée par Streamlit au premier démarrage).
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+primaryColor = "#257de0"
