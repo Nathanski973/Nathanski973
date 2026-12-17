@@ -43,6 +43,9 @@ $venv = Join-Path $racine '.venv'
 $pythonVenv = Join-Path $venv 'Scripts\python.exe'
 $exigences = Join-Path $racine 'requirements.txt'
 $adresse = "http://localhost:$Port"
+# Test en 127.0.0.1 : l'application n'écoute qu'en IPv4, et Windows perd 2 s
+# à essayer "localhost" en IPv6 d'abord, soit tout le délai accordé au test.
+$sante = "http://127.0.0.1:$Port/_stcore/health"
 
 $env:PYTHONUTF8 = '1'
 $env:PYTHONIOENCODING = 'utf-8'
@@ -197,7 +200,7 @@ function Update-Yfinance {
 function Test-Application {
     <# Vrai si une instance répond déjà sur le port choisi. #>
     try {
-        $reponse = Invoke-WebRequest -UseBasicParsing -Uri "$adresse/_stcore/health" -TimeoutSec 2
+        $reponse = Invoke-WebRequest -UseBasicParsing -Uri $sante -TimeoutSec 2
         return ($reponse.StatusCode -eq 200)
     }
     catch {
@@ -257,12 +260,12 @@ Write-Info 'Pour arrêter : fermez cette fenêtre, ou Ctrl+C.'
 
 # Ouvre le navigateur dès que le serveur répond (Streamlit est lancé en mode
 # « headless » pour éviter sa question d'inscription au premier démarrage).
-$ouverture = Start-Job -ArgumentList $adresse -ScriptBlock {
-    param($url)
+$ouverture = Start-Job -ArgumentList $adresse, $sante -ScriptBlock {
+    param($url, $sante)
     $ProgressPreference = 'SilentlyContinue'
     for ($i = 0; $i -lt 120; $i++) {
         try {
-            $r = Invoke-WebRequest -UseBasicParsing -Uri "$url/_stcore/health" -TimeoutSec 2
+            $r = Invoke-WebRequest -UseBasicParsing -Uri $sante -TimeoutSec 2
             if ($r.StatusCode -eq 200) { Start-Process $url; return }
         }
         catch { }
